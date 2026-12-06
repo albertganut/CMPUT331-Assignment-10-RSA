@@ -46,8 +46,22 @@ def blockSizeHack(blocks: List[int], n: int, e: int) -> str:
     """
     Hack RSA assuming a block size of 1
     """
-    raise NotImplementedError()
 
+    ciphertext_to_char = {}
+
+    for i in range(len(SYMBOLS)):
+
+        char = SYMBOLS[i]
+        ciphertext_char = pow(i, e, n)
+        ciphertext_to_char[ciphertext_char] = char
+
+    plaintext = ""
+
+    for block in blocks:
+
+        plaintext += ciphertext_to_char[block]
+
+    return plaintext    
 
 def test():
     "Run tests"
@@ -57,6 +71,23 @@ def test():
     assert blockSizeHack(blocks, n, e) == "Hello."
     # TODO: test thoroughly by writing your own regression tests
     # This function is ignored in our marking
+
+    # tests under this comment were written by Google Gemini
+
+    # A single block returns one character, preserving case.
+    assert blockSizeHack(blocks[:1], n, e) == "H"
+
+    # Repeated blocks must produce repeated characters.
+    assert blockSizeHack(blocks[2:4], n, e) == "ll"
+
+    # Punctuation is part of the plaintext.
+    assert blockSizeHack(blocks[-1:], n, e) == "."
+
+    # The output must follow the order of the input blocks.
+    reordered_blocks = [blocks[5], blocks[0], blocks[4]]
+    assert blockSizeHack(reordered_blocks, n, e) == ".Ho"
+
+    print("All Part 2 tests passed.")
 
 
 if __name__ == '__main__' and not flags.interactive:
