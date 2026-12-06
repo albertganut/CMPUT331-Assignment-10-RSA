@@ -42,12 +42,46 @@ from typing import List
 SYMBOLS = "AEIOGNLTSR"
 
 
+def int_cube_root(n: int) -> int:
+
+    low = 0
+    high = n
+
+    while low <= high:
+        mid = (low + high) // 2
+        cubed = mid * mid * mid
+
+        if cubed == n:
+
+            return mid
+        elif cubed < n:
+            low = mid + 1
+        else:
+            high = mid - 1
+
+    return high
+        
+
 def NSizeHack(blocks: List[int], n: int) -> str:
     """
     Hack RSA knowing block size is 6, e is 3, and that none of the words end in the letter A 
     """
-    raise NotImplementedError()
 
+    base = len(SYMBOLS)
+    block_size = 6
+    plaintext = ""
+
+    for block in blocks:
+
+        block_int = int_cube_root(block)    
+
+        for i in range(block_size):
+
+            char_index = block_int % base
+            block_int //= base  
+            plaintext += SYMBOLS[char_index]
+
+    return plaintext.rstrip(SYMBOLS[0])
 
 def test():
     "Run tests"
@@ -60,6 +94,24 @@ def test():
     assert NSizeHack(blocks, n) == "AGEOGAGE"
     # TODO: test thoroughly by writing your own regression tests
     # This function is ignored in our marking
+
+    # tests under this comment were written by Google Gemini
+
+    # Repeat a full block. Its final A must stay when another block follows.
+    blocks = [80286111144000, 80286111144000, 2744]
+    assert NSizeHack(blocks, n) == "AGEOGAAGEOGAGE"
+
+    # Use a different short final block. Preserve the A at the block boundary.
+    blocks = [80286111144000, 140932729664]
+    assert NSizeHack(blocks, n) == "AGEOGAGAIN"
+
+    # Check the integer cube-root helper on and around an exact cube.
+    assert int_cube_root(0) == 0
+    assert int_cube_root(26) == 2
+    assert int_cube_root(27) == 3
+    assert int_cube_root(28) == 3
+
+    print("All Part 3 tests passed.")
 
 
 if __name__ == '__main__' and not flags.interactive:
