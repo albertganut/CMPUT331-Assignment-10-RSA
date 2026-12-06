@@ -35,16 +35,35 @@ Assignment RSA Problem 1
 """
 
 
+import math
 from sys import flags
 from typing import Tuple
-
 
 def finitePrimeHack(t: int, n: int, e: int) -> Tuple[int, int, int]:
     """
     Hack RSA assuming there are no primes larger than t
     """
-    raise NotImplementedError()
 
+    limit = min(t, math.isqrt(n))
+
+    smaller_prime = None
+
+    if n % 2 == 0 and 2 <= limit:
+        smaller_prime = 2
+    else:
+        for candidate in range(3, limit + 1, 2):
+            if n % candidate == 0:
+                smaller_prime = candidate
+                break
+
+    if smaller_prime is None:
+        raise ValueError(f"Could not find a prime factor of {n} that is less than or equal to {t}")
+
+    bigger_prime = n // smaller_prime
+    eulers_totient = (smaller_prime - 1) * (bigger_prime - 1)
+    private_exponent = pow(e, -1, eulers_totient)
+
+    return (smaller_prime, bigger_prime, private_exponent)
 
 def test():
     "Run tests"
@@ -52,6 +71,24 @@ def test():
     # TODO: test thoroughly by writing your own regression tests
     # This function is ignored in our marking
 
+    # tests written under this comment were written by Google Gemini
+    from time import perf_counter
+
+    # Starter example.
+    assert finitePrimeHack(100, 493, 5) == (17, 29, 269)
+
+    # Even modulus: 14 = 2 * 7.
+    assert finitePrimeHack(7, 14, 5) == (2, 7, 5)
+
+    # Larger handout example: check both the result and runtime.
+    start = perf_counter()
+    result = finitePrimeHack(2 ** 16, 2604135181, 1451556085)
+    elapsed = perf_counter() - start
+
+    assert result == (48533, 53657, 60765), f"Unexpected result: {result}"
+    assert elapsed < 1.0, f"Exceeded the one-second limit: {elapsed:.3f}s"
+
+    print(f"All tests passed. Larger example took {elapsed:.3f}s.")
 
 
 if __name__ == '__main__' and not flags.interactive:
