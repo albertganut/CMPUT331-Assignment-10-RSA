@@ -44,18 +44,21 @@ def finitePrimeHack(t: int, n: int, e: int) -> Tuple[int, int, int]:
     Hack RSA assuming there are no primes larger than t
     """
 
-    limit = min(t, math.isqrt(n))
+    limit = min(t, math.isqrt(n)) # the smallest factor can't be past sqrt(n), so we seartch up to the smaller of t and floor(sqrt(n)) 
 
     smaller_prime = None
 
+    # if n is even and is within the search limit then we record it as a smaller factor
+    # if n is odd, we try using divisors of 3
     if n % 2 == 0 and 2 <= limit:
         smaller_prime = 2
     else:
         for candidate in range(3, limit + 1, 2):
+            # stop at first divisor because if composite, then a smaller would have already been found
             if n % candidate == 0:
                 smaller_prime = candidate
                 break
-
+    # if there are no prime factors of n that are less than or equal to t, we raise a ValueError
     if smaller_prime is None:
         raise ValueError(f"Could not find a prime factor of {n} that is less than or equal to {t}")
 

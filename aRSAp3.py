@@ -47,6 +47,7 @@ def int_cube_root(n: int) -> int:
     low = 0
     high = n
 
+    # using binary search to find the integer cube root of n
     while low <= high:
         mid = (low + high) // 2
         cubed = mid * mid * mid
@@ -81,7 +82,7 @@ def NSizeHack(blocks: List[int], n: int) -> str:
             block_int //= base  
             plaintext += SYMBOLS[char_index]
 
-    return plaintext.rstrip(SYMBOLS[0])
+    return plaintext.rstrip(SYMBOLS[0]) 
 
 def test():
     "Run tests"
